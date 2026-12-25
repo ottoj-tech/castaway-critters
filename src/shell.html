@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Castaway Critters</title>
+<meta name="claude:search" content="Castaway Critters is a playable prototype of an idle clicker game for phones in a cartoon style. Up to five critters stand on push buttons in the sea and fight sea monsters. The player taps the octopus as fast as possible, uses slower power moves, opens drifting crates with coins or pearls, buys levels and new critters, beats timed bosses and starts over with pearls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<style>
+:root{--ink:#2a2145;--cream:#fff4d9;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none;background:#1186c4;color:var(--ink);font:800 15px/1.25 Nunito,"Arial Rounded MT Bold",system-ui,sans-serif;font-variant-numeric:tabular-nums;touch-action:none}
+canvas{position:absolute;inset:0;display:block;outline-offset:-4px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:none;padding:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ui{position:absolute;left:0;top:0;transform-origin:0 0}
+.row{position:absolute;left:12px;right:12px;display:flex;gap:8px;align-items:center}
+.pill{height:38px;padding:0 11px;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--cream);border:2.5px solid var(--ink);border-radius:14px;font-size:17px;font-weight:900;white-space:nowrap}
+.coin,.pearl{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.2px solid var(--ink);background:#ffd23e;box-shadow:inset -2.5px -2.5px 0 #f2a41f;flex:none}
+.pearl{background:radial-gradient(circle at 35% 30%,#fff 22%,#ffd6ee 45%,#c9b6ff);box-shadow:none}
+#stage{flex:1;position:relative;overflow:hidden;font-size:16px;min-width:90px}#stage i{position:absolute;inset:0;background:#ffd66b;transform-origin:0 0}#stage span{position:relative}
+#pearls.has{background:#e9dcff;animation:beat .8s infinite alternate}@keyframes beat{to{transform:scale(1.07)}}
+#menu{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:15px;background:#fff;display:grid;place-items:center}
+#hpb{flex:1;position:relative;height:34px;overflow:hidden;background:#5b3155;border:2.5px solid var(--ink);border-radius:13px}
+#hpb i{position:absolute;inset:0;background:linear-gradient(#ff8b7d 50%,#ff5b5b 50%);transform-origin:0 0}
+#hpb div{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 11px;color:#fff;font-weight:900;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill}
+#clock{height:34px;min-width:84px;border-radius:13px}#clock.cold{background:#c9f6ff}#clock.low{background:#ff9d8f}
+#fight{position:absolute;left:50%;transform:translateX(-50%);height:50px;padding:0 20px;border:3px solid var(--ink);border-radius:17px;background:#ff7a5c;font-size:17px;font-weight:900;box-shadow:0 4px 0 var(--ink);white-space:nowrap}
+.pad{position:absolute;width:112px;height:126px;border:0;background:none;border-radius:40px}
+#crate{position:absolute;width:64px;height:64px;border:0;background:none;border-radius:20px}
+.buy{position:absolute;width:100px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:16px;border:2.5px solid var(--ink);border-radius:15px;background:#d9cbb5;color:#54436a;overflow:hidden}
+.buy small{font-size:12.5px;line-height:14px}.buy b{display:flex;align-items:center;gap:5px;font-size:16px;line-height:17px;font-weight:900}.buy .coin{width:14px;height:14px;border-width:2px;box-shadow:none;filter:grayscale(.8)}
+.buy i{position:absolute;left:0;right:0;bottom:0;height:17px;background:linear-gradient(90deg,#f2a41f var(--p,0%),rgba(90,50,40,.2) 0);border-top:2px solid var(--ink)}
+.buy u{position:absolute;right:0;bottom:0;height:17px;width:27px;border:solid var(--ink);border-width:2px 0 0 2px;text-align:center;background:#fff;color:var(--ink);font-size:12.5px;line-height:15px;font-weight:900;text-decoration:none}
+.buy.new i{background:linear-gradient(90deg,#4fb7f0 var(--p,0%),rgba(90,50,40,.2) 0)}.buy.new u{display:none}
+.buy.dbl u{background:#ff5a4e;color:#fff;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill}.buy.dbl.can{background:#ffe04d;animation:glow .5s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 5px rgba(255,240,150,.75);background:#fff3a0}}
+.buy.can{background:var(--cream);color:var(--ink)}.buy.can .coin{filter:none}.buy.can:active{transform:translateY(2px)}
+#hint{position:absolute;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:13px;padding:8px 13px;font-size:14px;text-align:center;width:max-content;max-width:300px;pointer-events:none}
+#modal{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(30,18,70,.55);z-index:5}
+.card{width:100%;max-width:330px;max-height:100%;overflow:auto;background:var(--cream);border:3px solid var(--ink);border-radius:24px;padding:20px;text-align:center;box-shadow:0 6px 0 var(--ink)}
+.card h2{margin:0 0 8px;font-size:25px;line-height:1.1;font-weight:900}.card p{margin:0 0 14px;line-height:1.4;font-size:15.5px;font-weight:700}
+.card button{width:100%;min-height:48px;margin-top:9px;border:3px solid var(--ink);border-radius:16px;background:#fff;font-size:16px;font-weight:900}.card .main{background:#ffd23e}.card .bad{background:#ff9d8f}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div id="ui">
+<div class="row" id="top"><div class="pill"><span class="coin"></span><span id="coins">0</span></div><button class="pill" id="pearls" aria-label="Pearls"><span class="pearl"></span><span id="pn">0</span></button><div class="pill" id="stage"><i></i><span></span></div><button id="menu" aria-label="Menu"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="2" fill="#2a2145"/><rect x="10" y="1" width="5" height="16" rx="2" fill="#2a2145"/></svg></button></div>
+<div class="row" id="bossrow"><div id="hpb"><i></i><div><span>Boss</span><span id="hpt"></span></div></div><div class="pill" id="clock"><svg id="flake" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#1f6fc0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 1.5v15M2.5 5.2l13 7.6M15.5 5.2l-13 7.6"/></svg><span id="sec"></span></div></div>
+<button id="fight">Fight the boss again</button>
+<div id="pads"></div>
+<button id="crate" aria-label="Open the crate" hidden></button>
+<div id="hint" role="status"></div>
+</div>
+<div id="modal" hidden><div class="card" role="dialog" aria-modal="true"></div></div>
+<script>
