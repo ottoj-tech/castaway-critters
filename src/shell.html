@@ -24,6 +24,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #menu{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:15px;background:#fff;display:grid;place-items:center}
 #hpb{flex:1;position:relative;height:34px;overflow:hidden;background:#5b3155;border:2.5px solid var(--ink);border-radius:13px}
 #hpb i{position:absolute;inset:0;background:linear-gradient(#ff8b7d 50%,#ff5b5b 50%);transform-origin:0 0}
+#hpb #arm{top:auto;height:10px;background:linear-gradient(#f2f5ff 40%,#aeb9d3 40%);border-top:2px solid var(--ink)}
+#rounds{position:absolute;top:0;bottom:0;left:50%;width:2.5px;background:var(--ink)}#rounds.three{left:33.3%;box-shadow:120px 0 0 var(--ink)}
 #hpb div{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 11px;color:#fff;font-weight:900;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill}
 #clock{height:34px;min-width:84px;border-radius:13px}#clock.cold{background:#c9f6ff}#clock.low{background:#ff9d8f}
 #fight{position:absolute;left:50%;transform:translateX(-50%);height:50px;padding:0 20px;border:3px solid var(--ink);border-radius:17px;background:#ff7a5c;font-size:17px;font-weight:900;box-shadow:0 4px 0 var(--ink);white-space:nowrap}
@@ -48,7 +50,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <canvas id="cv" aria-hidden="true"></canvas>
 <div id="ui">
 <div class="row" id="top"><div class="pill"><span class="coin"></span><span id="coins">0</span></div><button class="pill" id="pearls" aria-label="Pearls"><span class="pearl"></span><span id="pn">0</span></button><div class="pill" id="stage"><i></i><span></span></div><button id="menu" aria-label="Menu"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="2" fill="#2a2145"/><rect x="10" y="1" width="5" height="16" rx="2" fill="#2a2145"/></svg></button></div>
-<div class="row" id="bossrow"><div id="hpb"><i></i><div><span>Boss</span><span id="hpt"></span></div></div><div class="pill" id="clock"><svg id="flake" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#1f6fc0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 1.5v15M2.5 5.2l13 7.6M15.5 5.2l-13 7.6"/></svg><span id="sec"></span></div></div>
+<div class="row" id="bossrow"><div id="hpb"><i id="hpf"></i><b id="rounds"></b><i id="arm"></i><div><span>Boss</span><span id="hpt"></span></div></div><div class="pill" id="clock"><svg id="flake" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#1f6fc0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 1.5v15M2.5 5.2l13 7.6M15.5 5.2l-13 7.6"/></svg><span id="sec"></span></div></div>
 <button id="fight">Fight the boss again</button>
 <div id="pads"></div>
 <button id="crate" aria-label="Open the crate" hidden></button>
