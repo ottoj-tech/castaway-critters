@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),KEY='idle-knapper-2',calm=matchMedia('(prefers-reduced-motion: reduce)');
-let g=newGame(),speed=1,seen={},paused=false,W=390,H=844,sc=1,sb=0,st=0,front=676,back=500,by=300,T=0,parts=[],lunge=[0,0,0,0,0],shake=0,flash=0,bg=null,toastT=0,toastS='',saveT=0;
+let FH=844,g=newGame(),speed=1,seen={},paused=false,W=390,H=844,sc=1,sb=0,st=0,front=676,back=500,by=300,T=0,parts=[],lunge=[0,0,0,0,0],shake=0,flash=0,bg=null,toastT=0,toastS='',saveT=0;
 const X=[195,66,324,116,274],SC=[2.75,2.35,2.45,1.95,2.05],RX=[57,48,48,42,42],PY=[0,0,0,0,0],PAD=[{side:'#c93f86',face:'#ffa6d0',col:'#fff'},{side:'#3f9fd6',face:'#7fd0f5',col:'#e8fbff'},{side:'#d9482f',face:'#ff7a5c',col:'#ffd23e'},{side:'#2b9a63',face:'#5fd08c',col:'#a6ff8a'},{side:'#6546c7',face:'#b9a2fb',col:'#ffe04d'}],ALL=[0,1,2,3,4];
 const NEWS=['','Frosty freezes enemies. Frozen enemies take double damage.','Boomer hits every enemy in line.','Goldie makes it rain coins.','Zappy strikes with lightning. Save it for the boss!'];
 const KINDS=['blimble','gloopfin','skitter','tootler','fluffdart','snorklet','grumbok','swoopkin','abyssnark'],AIR={fluffdart:1,swoopkin:1,thunderplume:1};
@@ -17,30 +17,31 @@ load();
 $('pads').innerHTML=[3,4,1,2,0].sort().map(s=>`<button class="pad"></button><button class="buy"><small></small><b><span class="coin"></span><span></span></b><i></i><u>×2</u></button>`).join('');
 const pads=[...document.querySelectorAll('.pad')],buys=[...document.querySelectorAll('.buy')];
 const probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)';document.body.append(probe);
-// iPhone, opened from the Home Screen: the page lies under the clock, but iOS first reports a window that is
-// too short by exactly the height of the clock bar, and no safe area. Use the whole screen, and the gap as top margin.
-const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-function screenSize(){const w=innerWidth,h=innerHeight,gap=app&&navigator.standalone===true&&h>w?Math.max(screen.width,screen.height)-h:0,ok=gap>15&&gap<75,cs=getComputedStyle(probe);
- return{w,h:ok?h+gap:h,top:Math.max(parseFloat(cs.paddingTop)||0,ok?gap:0),bottom:Math.max(parseFloat(cs.paddingBottom)||0,ok?34:0)}}
+// iPhone, opened from the Home Screen: the page starts under the clock, but its window is too short by the height
+// of the clock bar, and iOS cuts off everything below it. So keep all controls inside the window that iOS reports (h),
+// use the missing piece (gap) as top margin, and only let the sea continue below.
+const app=navigator.standalone===true;
+function screenSize(){const w=innerWidth,v=window.visualViewport,h=Math.round(v&&v.scale<1.01?Math.min(innerHeight,v.height):innerHeight),gap=app&&h>w?Math.max(screen.width,screen.height)-h:0,ok=gap>15&&gap<75,cs=getComputedStyle(probe);
+ return{w,h,full:ok?h+gap:Math.max(h,innerHeight),top:Math.max(parseFloat(cs.paddingTop)||0,ok?gap:0)+(app?8:0),bottom:ok?0:parseFloat(cs.paddingBottom)||0}}
 let sizeKey='';
 function size(){
- const m=screenSize(),w=m.w,h=m.h;sizeKey=JSON.stringify(m);document.documentElement.style.height=document.body.style.height=h+'px';const dpr=Math.min(devicePixelRatio||1,2.5);
- sc=Math.min(w/390,h/700);W=w/sc;H=h/sc;st=m.top/sc;sb=m.bottom/sc;
- cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';cv.k=dpr*sc;
+ const m=screenSize(),w=m.w,h=m.h;sizeKey=JSON.stringify(m);document.documentElement.style.height=document.body.style.height=m.full+'px';const dpr=Math.min(devicePixelRatio||1,2.5);
+ sc=Math.min(w/390,h/700);W=w/sc;H=h/sc;FH=m.full/sc;st=m.top/sc;sb=m.bottom/sc;
+ cv.width=w*dpr;cv.height=m.full*dpr;cv.style.width=w+'px';cv.style.height=m.full+'px';cv.k=dpr*sc;
  const ox=(W-390)/2;$('ui').style.cssText=`width:390px;height:${H}px;transform:scale(${sc}) translateX(${ox}px)`;cv.ox=ox;
  front=H-132-Math.max(0,sb-8);back=front-178;by=back-150-Math.max(0,H-720)*.3;PY.splice(0,5,front+22,front,front,back,back);
  $('top').style.top=st+8+'px';$('bossrow').style.top=st+58+'px';$('fight').style.top=st+58+'px';
  for(const s of ALL){const y=PY[s],b=s>2;pads[s].style.cssText=`left:${X[s]-(b?48:56)}px;top:${y-(b?76:92)}px;width:${b?96:112}px;height:${b?100:120}px`;buys[s].style.cssText=`left:${X[s]-(b?46:50)}px;top:${y+(b?26:s?35:37)}px;width:${b?92:100}px;height:${b?56:60}px`}
  bg=null}
-addEventListener('resize',size);size();
+addEventListener('resize',size);window.visualViewport?.addEventListener('resize',size);size();
 setInterval(()=>{if(JSON.stringify(screenSize())!==sizeKey)size()},400);     // iOS does not always tell when the measures change
 
 /* ---------- tegning ---------- */
 const mix=(a,b,k)=>{const h=q=>[1,3,5].map(i=>parseInt(q.substr(i,2),16));a=h(a);b=h(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})`};
 function drawBg(){
- const Q=SCHEMES[E.isMega(g)?7:Math.floor((g.stage-1)/10)%SCHEMES.length],k=((g.stage-1)%10)/30,key=g.stage+'|'+W+'|'+H;if(bg&&bg.key===key)return;
- bg=document.createElement('canvas');bg.key=key;bg.width=Math.ceil(W*1.5);bg.height=Math.ceil(H*1.5);const b=bg.getContext('2d');b.scale(1.5,1.5);b.lineJoin=b.lineCap='round';
- const C=j=>mix(Q.sea[j],Q.late[j],k),cx=W/2,cy=by;b.fillStyle=C(2);b.fillRect(0,0,W,H);
+ const Q=SCHEMES[E.isMega(g)?7:Math.floor((g.stage-1)/10)%SCHEMES.length],k=((g.stage-1)%10)/30,key=g.stage+'|'+W+'|'+FH+'|'+by;if(bg&&bg.key===key)return;
+ bg=document.createElement('canvas');bg.key=key;bg.width=Math.ceil(W*1.5);bg.height=Math.ceil(FH*1.5);const b=bg.getContext('2d');b.scale(1.5,1.5);b.lineJoin=b.lineCap='round';
+ const C=j=>mix(Q.sea[j],Q.late[j],k),cx=W/2,cy=by;document.documentElement.style.background=document.body.style.background=C(2);b.fillStyle=C(2);b.fillRect(0,0,W,FH);
  const f=Math.max(1,W/430),ring=(r,col,a)=>{b.globalAlpha=a;b.fillStyle=col;b.beginPath();for(let q=0;q<=90;q++){const t=q/90*TAU,R=r*(1+Math.sin(t*5+r)*.03+Math.sin(t*3+r*.3)*.045);b.lineTo(cx+Math.cos(t)*R*f,cy+Math.sin(t)*R*1.15)}b.fill();b.globalAlpha=1};
  ring(430,C(1),.35);ring(345,C(1),.6);ring(255,C(1),1);ring(180,C(0),.35);ring(135,C(0),.6);
  b.translate(W/2-195,0);const iy=by-70;S(b,el(356,iy+2,46,18),'rgba(255,255,255,.5)');P(b,el(356,iy,38,14),Q.edge,2.4);P(b,el(356,iy-4,38,13),Q.sand,2.4);S(b,el(354,iy-7,24,7),Q.grass);at(b,354,iy-6,1.25,q=>palm(q,.4,1,Q))}
@@ -88,7 +89,7 @@ function drawParts(dt){for(const p of parts){p.t+=dt;const k=p.t/p.L;if(k>=1)con
   else if(p.k==='ice'){c.globalAlpha=1-k;for(let i=0;i<3;i++){const a=i*Math.PI/3;line(c,2.6,'#fff',p.x-Math.cos(a)*p.r,p.y-Math.sin(a)*p.r,p.x+Math.cos(a)*p.r,p.y+Math.sin(a)*p.r)}}
   c.globalAlpha=1}parts=parts.filter(p=>p.t<p.L)}
 function draw(dt){
- drawBg();c.setTransform(cv.k,0,0,cv.k,0,0);c.lineJoin=c.lineCap='round';c.drawImage(bg,0,0,W,H);
+ drawBg();c.setTransform(cv.k,0,0,cv.k,0,0);c.lineJoin=c.lineCap='round';c.drawImage(bg,0,0,W,FH);
  shake=Math.max(0,shake-dt*26);c.translate(cv.ox+(Math.random()-.5)*shake,(Math.random()-.5)*shake);
  for(let i=0;i<7;i++){const x=(i*137)%390,y=by-60+((i*211)%Math.max(200,H-by)),o=Math.sin(T*.8+i)*6;c.beginPath();c.moveTo(x-16+o,y);c.quadraticCurveTo(x-8+o,y-6,x+o,y);c.quadraticCurveTo(x+8+o,y+6,x+16+o,y);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.38)';c.stroke()}
  for(const m of g.mobs.slice().sort((a,b)=>(a.y||0)-(b.y||0)))drawMob(m,dt);
