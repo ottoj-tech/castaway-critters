@@ -25,14 +25,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hpb{flex:1;position:relative;height:34px;overflow:hidden;background:#5b3155;border:2.5px solid var(--ink);border-radius:13px}
 #hpb i{position:absolute;inset:0;background:linear-gradient(#ff8b7d 50%,#ff5b5b 50%);transform-origin:0 0}
 #hpb #arm{top:auto;height:10px;background:linear-gradient(#f2f5ff 40%,#aeb9d3 40%);border-top:2px solid var(--ink)}
-#rounds{position:absolute;top:0;bottom:0;left:50%;width:2.5px;background:var(--ink)}#rounds.three{left:33.3%;box-shadow:120px 0 0 var(--ink)}
+#hpb div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}#hpb div span:last-child{flex:none;margin-left:6px;font-size:14px}
 #hpb div{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 11px;color:#fff;font-weight:900;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill}
 #clock{height:34px;min-width:84px;border-radius:13px}#clock.cold{background:#c9f6ff}#clock.low{background:#ff9d8f}
-#fight{position:absolute;left:50%;transform:translateX(-50%);height:50px;padding:0 20px;border:3px solid var(--ink);border-radius:17px;background:#ff7a5c;font-size:17px;font-weight:900;box-shadow:0 4px 0 var(--ink);white-space:nowrap}
+#fight{max-width:366px;overflow:hidden;text-overflow:ellipsis;position:absolute;left:50%;transform:translateX(-50%);height:50px;padding:0 20px;border:3px solid var(--ink);border-radius:17px;background:#ff7a5c;font-size:17px;font-weight:900;box-shadow:0 4px 0 var(--ink);white-space:nowrap}
 .pad{position:absolute;width:112px;height:126px;border:0;background:none;border-radius:40px}
 #crate{position:absolute;width:64px;height:64px;border:0;background:none;border-radius:20px}
 .buy{position:absolute;width:100px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:16px;border:2.5px solid var(--ink);border-radius:15px;background:#d9cbb5;color:#54436a;overflow:hidden}
-.buy small{font-size:12.5px;line-height:14px}.buy b{display:flex;align-items:center;gap:5px;font-size:16px;line-height:17px;font-weight:900}.buy .coin{width:14px;height:14px;border-width:2px;box-shadow:none;filter:grayscale(.8)}
+.buy small{font-size:12.5px;line-height:14px}.buy small{white-space:nowrap;font-weight:900}.buy small.long{font-size:11.5px}.buy b{display:flex;align-items:center;gap:5px;font-size:16px;line-height:17px;font-weight:900}.buy .coin{width:14px;height:14px;border-width:2px;box-shadow:none;filter:grayscale(.8)}
 .buy i{position:absolute;left:0;right:0;bottom:0;height:17px;background:linear-gradient(90deg,#f2a41f var(--p,0%),rgba(90,50,40,.2) 0);border-top:2px solid var(--ink)}
 .buy u{position:absolute;right:0;bottom:0;height:17px;width:27px;border:solid var(--ink);border-width:2px 0 0 2px;text-align:center;background:#fff;color:var(--ink);font-size:12.5px;line-height:15px;font-weight:900;text-decoration:none}
 .buy.new i{background:linear-gradient(90deg,#4fb7f0 var(--p,0%),rgba(90,50,40,.2) 0)}.buy.new u{display:none}
@@ -50,7 +50,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <canvas id="cv" aria-hidden="true"></canvas>
 <div id="ui">
 <div class="row" id="top"><div class="pill"><span class="coin"></span><span id="coins">0</span></div><button class="pill" id="pearls" aria-label="Pearls"><span class="pearl"></span><span id="pn">0</span></button><div class="pill" id="stage"><i></i><span></span></div><button id="menu" aria-label="Menu"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="2" fill="#2a2145"/><rect x="10" y="1" width="5" height="16" rx="2" fill="#2a2145"/></svg></button></div>
-<div class="row" id="bossrow"><div id="hpb"><i id="hpf"></i><b id="rounds"></b><i id="arm"></i><div><span>Boss</span><span id="hpt"></span></div></div><div class="pill" id="clock"><svg id="flake" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#1f6fc0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 1.5v15M2.5 5.2l13 7.6M15.5 5.2l-13 7.6"/></svg><span id="sec"></span></div></div>
+<div class="row" id="bossrow"><div id="hpb"><i id="hpf"></i><i id="arm"></i><div><span>Boss</span><span id="hpt"></span></div></div><div class="pill" id="clock"><svg id="flake" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#1f6fc0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 1.5v15M2.5 5.2l13 7.6M15.5 5.2l-13 7.6"/></svg><span id="sec"></span></div></div>
 <button id="fight">Fight the boss again</button>
 <div id="pads"></div>
 <button id="crate" aria-label="Open the crate" hidden></button>

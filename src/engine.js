@@ -9,10 +9,11 @@ const CFG={
   {id:'crab',name:'Goldie',t:60,dps:1400,cost:60000,open:30,price:300000,sec:25,vs:[1,.25,.25]},
   {id:'jelly',name:'Zappy',t:30,dps:20000,cost:1.8e6,open:45,price:8e6,sec:18,vs:[.5,2,.25]}],
  fish:13,birds:42,// første bane med fisk og fugle
- // bossen sidder i en båd, ubåd eller flyver, som tager alle slag, til den er brudt. Så ligger bossen svimmel i vandet og tager ekstra skade.
- // rounds: så mange fartøjer skal der mindst brydes (den kan højst miste en runde liv ad gangen). over: er holdet så stærkt, smadres det hele med det samme
- rounds:2,megaRounds:3,over:12,overMult:30,dizzy:6,dizzyMult:3,dizzyPower:4,crackTap:2,crackTapWrong:.8,crackShot:.4,crackPower:0,
- grow:1.13,mile:2,hp0:20,hpG:1.25,mobs:8,row:3,boss:20,bossTime:60,coin:.25,pearl:1.5,iceMult:2,mega:60,megaTime:120,megaPearls:3,crateFirst:35,crateMin:70,crateMax:110,crateStay:14,cratePearl:.1,crateSec:25};
+ // bossen sidder i en båd, ubåd eller flyver, som tager alle slag, til den er brudt. Derefter ligger bossen på vandet resten af kampen.
+ // lige efter styrtet er den svimmel (stun sekunder) og tager lidt ekstra skade, så det betaler sig at have power moves klar.
+ // cap: så stor en del af bossens liv kan ét power move / ét almindeligt slag højst tage. over: er holdet så stærkt, smadres det hele med det samme
+ capPower:.1,capHit:.012,over:8,wind:3,stun:5,stunMult:2,crackTap:2,crackTapWrong:.8,crackShot:.4,crackPower:0,
+ grow:1.13,mile:2,hp0:20,hpG:1.25,mobs:8,row:3,boss:24,bossTime:60,coin:.25,pearl:1.5,iceMult:2,mega:70,megaTime:120,megaPearls:3,crateFirst:35,crateMin:70,crateMax:110,crateStay:14,cratePearl:.1,crateSec:25};
 function newGame(){return{coins:0,pearls:0,pend:0,best:0,top:1,stage:1,lv:[1,0,0,0,0],ch:[0,0,0,0,0],left:CFG.mobs,mobs:[],farm:false,frozen:0,clock:0,cd:[.2,.4,.6,.8,1],shots:[],crate:null,crateT:CFG.crateFirst,crates:0,t:0,spawnT:0,uid:1,want:-1,wantT:0,ev:[]}}
 const E={
  mult:g=>Math.pow(CFG.pearl,g.pearls),
@@ -23,23 +24,29 @@ const E={
  hp:s=>CFG.hp0*Math.pow(CFG.hpG,s-1),
  // hvad kommer på banen: 0 almindelige, 1 fugle, 2 fisk
  type(s){const k=s%10,n=s/10;if(!k)return s<20?0:s<50?(n%2?0:2):[0,2,1][n%3];return s>=CFG.birds&&(k===2||k===5||k===9)?1:s>=CFG.fish&&(k===3||k===6||k===8)?2:0},
- vs(i,m,power){const v=CFG.figs[i].vs[m.type];return!m.boss?v:m.over?CFG.overMult:m.dizzy>0?(power?CFG.dizzyPower:CFG.dizzyMult):0},
- // så langt ned kan bossens liv komme lige nu
- floor:m=>!m.boss||m.over?0:m.max*Math.max(0,1-m.n/(m.mega?CFG.megaRounds:CFG.rounds)),
- crack(g,m,n){if(!m.boss||m.dizzy>0||m.dead||m.over)return;m.arm-=n;if(m.arm<=0){m.arm=0;m.n++;m.dizzy=CFG.dizzy;g.ev.push({k:'crack',m})}},
+ vs(i,m){return!m.boss?CFG.figs[i].vs[m.type]:m.over?1:m.open?1:0},
+ crack(g,m,n){if(!m.boss||m.open||m.dead||m.over)return;m.arm-=n;if(m.arm<=0){m.arm=0;m.open=true;m.dizzy=CFG.stun;g.ev.push({k:'crack',m})}},
+ bossHp:s=>E.hp(s)*(s%100===0?CFG.mega:CFG.boss),
+ // er holdet så stærkt, at bossen på bane s falder for et enkelt slag?
+ smash:(g,s)=>E.team(g)*CFG.over>=E.bossHp(s),
+ // videre fra en klaret bane: kan næste boss tages med ét slag, hopper vi direkte til den. Flere hop i træk giver hele øer ad gangen (kun hvor man har været før).
+ // Mønterne for de baner, man springer over, får man med.
+ next(g){const a=g.stage,b=(Math.floor(a/10)+1)*10;if(!E.smash(g,b)){g.streak=0;return E.enter(g,a+1)}
+  g.streak=(g.streak||0)+1;let to=b;if(g.streak>CFG.wind){let k=Math.ceil((a+1)/100)*100+100*(Math.min(512,2**Math.max(0,g.streak-CFG.wind-3))-1);while(k>b&&(k>g.best||!E.smash(g,k)))k-=100;if(k>b)to=k}
+  let c=0;for(let s=a+1;s<to;s++)c+=s%10?CFG.mobs*E.hp(s):E.bossHp(s);c*=CFG.coin;E.gain(g,c);const n=to-a-1;E.enter(g,to);g.spawnT=.08;g.cd=g.cd.map((_,i)=>.04*i);if(n)g.ev.push({k:'hop',n,c,to})},
  isBoss:g=>g.stage%10===0,isMega:g=>g.stage%100===0,
  buy(g,i){const c=E.cost(g,i);if(!E.shown(g,i)||g.coins<c)return false;g.coins-=c;const nw=!g.lv[i];g.lv[i]++;if(nw)g.ch[i]=.6;g.ev.push({k:nw?'new':'lvl',i,dbl:g.lv[i]%10===0});return true},
  income(g){const d=E.team(g);return Math.min(d,E.hp(g.stage)*3)*CFG.coin},
  gain(g,c){g.coins+=c},
  // kisten driver forbi; man kan ikke se på den, om der er mønter eller en perle i. En perle virker med det samme.
  open(g){if(!g.crate)return;g.crate=null;g.crates++;if(g.crates>1&&Math.random()<CFG.cratePearl){g.pearls++;g.ev.push({k:'crate',pearl:1})}else{const c=E.income(g)*CFG.crateSec;E.gain(g,c);g.ev.push({k:'crate',c})}},
- hit(g,m,d,o={}){if(m.dead)return;const f=g.frozen>0?CFG.iceMult:1,v=o.i===undefined?1:E.vs(o.i,m,o.big);d*=f*v;const lo=E.floor(m);if(lo&&m.hp-d<lo){d=Math.max(0,m.hp-lo);m.hp=lo;if(m.dizzy>0)m.dizzy=Math.min(m.dizzy,.01),g.frozen=0}else m.hp-=d;m.hurt=.15;g.ev.push({k:'hit',m,d,fr:f>1,big:o.big,tap:o.tap,v,i:o.i});
-  if(m.hp<=0){m.dead=1;const c=m.max*CFG.coin;E.gain(g,c);g.ev.push({k:'kill',m,c})}},
+ hit(g,m,d,o={}){if(m.dead)return;const f=g.frozen>0?CFG.iceMult:1,v=o.i===undefined?1:E.vs(o.i,m);d*=v;if(m.over)d=Math.max(d,m.hp);else if(m.boss)d=Math.min(d,m.max*(o.big?CFG.capPower:CFG.capHit));if(m.boss&&m.open&&m.dizzy>0)d*=CFG.stunMult;d*=f;m.hp-=d;m.hurt=.15;g.ev.push({k:'hit',m,d,fr:f>1,big:o.big,tap:o.tap,v,i:o.i});
+  if(m.hp<=0){m.dead=1;g.lastOver=!!m.over;const c=m.max*CFG.coin;E.gain(g,c);g.ev.push({k:'kill',m,c})}},
  fire(g,i){if(!g.lv[i]||g.ch[i]<1)return false;const f=CFG.figs[i],live=g.mobs.filter(m=>!m.dead&&m.age>.1);
   if(f.id!=='crab'&&!live.length){g.want=i;g.wantT=.6;return false}
   g.ch[i]=0;g.ev.push({k:'power',i,id:f.id,m:live[0]});
   if(f.id==='octo')E.hit(g,live[0],E.dps(g,i)*f.sec+E.team(g)*f.team,{tap:1,i}),E.crack(g,live[0],live[0].type?CFG.crackTapWrong:CFG.crackTap);
-  if(f.id==='ice'){if(live[0].boss&&live[0].dizzy<=0&&!live[0].over)g.ev.push({k:'bounce',m:live[0]});else g.frozen=Math.max(g.frozen,f.freeze)}      // is preller af på panseret
+  if(f.id==='ice'){if(live[0].boss&&!live[0].open&&!live[0].over)g.ev.push({k:'bounce',m:live[0]});else g.frozen=Math.max(g.frozen,f.freeze)}      // is preller af på panseret
   if(f.id==='bomb')for(const m of live)E.hit(g,m,E.team(g)*f.sec,{big:1,i});
   if(f.id==='crab'){const c=E.income(g)*f.sec;E.gain(g,c);g.ev.push({k:'gold',i,c})}
   if(f.id==='jelly')for(const m of live)E.hit(g,m,E.team(g)*f.sec,{big:1,i});
@@ -51,18 +58,18 @@ const E={
  reset(g){if(!g.pend)return;const n=newGame();n.pearls=g.pearls+g.pend;n.best=g.best;n.top=g.top;n.lv=g.lv.map(l=>l?1:0);n.ev=[{k:'reset'}];Object.assign(g,n)},
  step(g,dt){
   g.t+=dt;g.spawnT-=dt;const boss=E.isBoss(g),max=boss?1:CFG.row;
-  if(g.spawnT<=0&&g.left>0&&g.mobs.length<max){const h=E.hp(g.stage)*(E.isMega(g)?CFG.mega:boss?CFG.boss:1);g.mobs.push({id:g.uid++,hp:h,max:h,boss,mega:E.isMega(g),type:E.type(g.stage),arm:100,dizzy:0,n:0,over:boss&&E.team(g)*CFG.over>=h,age:0,pend:0,hurt:0});g.left--;g.spawnT=.1}
-  for(const m of g.mobs){m.age+=dt;m.hurt=Math.max(0,m.hurt-dt);if(m.boss&&!m.over&&m.n===0&&E.team(g)*CFG.over>=m.max)m.over=true;
-   if(m.dizzy>0&&g.frozen<=0){m.dizzy-=dt;if(m.dizzy<=0){m.arm=100;g.ev.push({k:'armor',m})}}}
+  if(g.spawnT<=0&&g.left>0&&g.mobs.length<max){const h=boss?E.bossHp(g.stage):E.hp(g.stage);g.mobs.push({id:g.uid++,hp:h,max:h,boss,mega:E.isMega(g),type:E.type(g.stage),arm:100,dizzy:0,open:false,over:boss&&E.smash(g,g.stage),age:0,pend:0,hurt:0});g.left--;g.spawnT=.1}
+  for(const m of g.mobs){m.age+=dt;m.hurt=Math.max(0,m.hurt-dt);if(m.boss&&!m.over&&!m.open&&m.arm===100&&E.team(g)*CFG.over>=m.max)m.over=true;
+   if(m.dizzy>0&&g.frozen<=0)m.dizzy-=dt}
   if(g.crate){g.crate.t+=dt;if(g.crate.t>CFG.crateStay)g.crate=null}else{g.crateT-=dt;if(g.crateT<=0){g.crate={t:0};g.crateT=CFG.crateMin+Math.random()*(CFG.crateMax-CFG.crateMin)}}
   if(g.wantT>0){g.wantT-=dt;if(g.ch[g.want]>=1&&g.mobs.some(m=>!m.dead&&m.age>.1)){g.wantT=0;E.fire(g,g.want)}}
   for(let i=0;i<5;i++){if(!g.lv[i])continue;g.ch[i]=Math.min(1,g.ch[i]+dt/CFG.figs[i].t);
    g.cd[i]-=dt;if(g.cd[i]<=0){const f=g.frozen>0?CFG.iceMult:1,m=g.mobs.find(m=>!m.dead&&m.age>.12&&(m.boss||m.hp-m.pend>0));if(m){const d=E.dps(g,i),v=E.vs(i,m);m.pend+=d*f*v;g.shots.push({i,m,d,f:f*v,t:0,T:.26});g.cd[i]=1;g.ev.push({k:'shot',i})}else g.cd[i]=0}}
   for(const q of g.shots){q.t+=dt;if(q.t>=q.T){q.done=1;q.m.pend-=q.d*q.f;E.hit(g,q.m,q.d,{i:q.i});E.crack(g,q.m,CFG.crackShot)}}
   g.shots=g.shots.filter(q=>!q.done);g.mobs=g.mobs.filter(m=>!m.dead);
-  if(g.frozen>0)g.frozen-=dt;else if(boss&&g.mobs.length){g.clock-=dt;if(g.clock<=0){g.farm=true;g.ev.push({k:'lost'});E.enter(g,g.stage-1);return}}
+  if(g.frozen>0)g.frozen-=dt;else if(boss&&g.mobs.length){g.clock-=dt;if(g.clock<=0){g.farm=true;g.ev.push({k:'lost',stage:g.stage});g.streak=0;E.enter(g,g.stage-1);return}}
   if(!g.left&&!g.mobs.length){
-   if(boss){const nw=g.stage>g.best;if(nw){g.best=g.stage;g.pend+=E.isMega(g)?CFG.megaPearls:1}g.ev.push({k:'won',nw,mega:E.isMega(g)});E.enter(g,g.stage+1)}
-   else E.enter(g,g.farm?g.stage:g.stage+1)}
+   if(boss){const nw=g.stage>g.best;if(nw){g.best=g.stage;g.pend+=E.isMega(g)?CFG.megaPearls:1}g.ev.push({k:'won',nw,mega:E.isMega(g),stage:g.stage,over:g.lastOver});E.next(g)}
+   else if(g.farm)E.enter(g,g.stage);else E.next(g)}
  }};
 if(typeof module!=='undefined')module.exports={CFG,E,newGame};

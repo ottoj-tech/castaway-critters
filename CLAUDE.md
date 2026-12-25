@@ -3,10 +3,10 @@
 The owner has never developed software. Explain plainly, avoid jargon, and reply in the language they write in (Danish). In-game text is English: the owner's children prefer it.
 
 ## Code
-- `src/engine.js` rules and all balance numbers (`CFG`, no browser needed), `art.js` drawings shared with Castaway Cannons, `figures.js` the five critters and the buttons, `app.js` screen, input and saving, `shell.html` HTML and CSS.
+- `src/engine.js` rules and all balance numbers (`CFG`, no browser needed), `art.js` drawings shared with Castaway Cannons, `figures.js` the five critters and the buttons, `world.js` islands, sea colours and names, `app.js` screen, input and saving, `shell.html` HTML and CSS.
 - `python3 tools/build.py` makes `build/dev/index.html`; adding `web` also makes `web/index.html`. Never edit those by hand.
 - `node tools/check-balance.js aktiv|spam|halv|doven|idle` plays with a simulated player.
-- `node tools/check-choices.js` measures whether choosing the right power move beats pressing all of them (should be clearly above 1 on every boss, about 2 on average).
+- `node tools/check-choices.js` measures whether choosing the right power move beats pressing all of them (should be above 1 on every boss).
 - Existing saves must survive changes (key `idle-knapper-2` in `app.js`).
 
 ## Versions
@@ -19,9 +19,11 @@ The owner has never developed software. Explain plainly, avoid jargon, and reply
 - Critter and button are one thing; each critter has its fixed button, and charge times differ a lot.
 - Slamming the first critter is the standard behaviour; the slow power moves and levels are the variation. Moving critters around and collecting coins by hand were tried and dropped.
 - Each critter has its own job (25 December): Octo works on everything but half on birds and fish; Boomer is for fish, Zappy for birds (wrong one does a quarter), Goldie gives money. Fish from stage 13, birds from 42.
-- Bosses have ONE type for the whole fight (switching during the fight was tried and dropped the same day). The owner's idea, replacing plain armor: the same boss sits in a boat (Octo slams it to pieces), a submarine (Boomer) or a plane (Zappy), which takes all hits until it is broken. Then the boss lies dizzy in the water for a few seconds and takes far more damage; Frosty makes that last longer, but cannot freeze a vehicle. The key itself does little damage. A boss can lose at most half its health per vehicle (giants a third), so it never dies in one go, unless the team is far stronger: then everything is smashed at once (`over`). Pressing all power moves at once must not be the best way to play.
+- Bosses have ONE type for the whole fight (switching during the fight was tried and dropped the same day). The owner's idea, replacing plain armor: the same boss sits in a boat (Octo slams it to pieces), a submarine (Boomer) or a plane (Zappy), which takes all hits until it is broken. Then the boss stays on the water for the rest of the fight (it must NOT get a new vehicle: tried and dropped); the first 5 seconds it is dizzy and takes double damage. Frosty cannot freeze a vehicle. A power move can take at most a tenth of a boss's health (`capPower`), so it never dies from one shot, unless the team is far stronger: then everything is smashed at once (`over`). Pressing all power moves at once must not be the best way to play.
 - Boomer's and Zappy's power moves are counted from the damage of the whole team, so both stay useful all game.
-- Agreed next, not built: beating a boss in one hit jumps to the next boss (longer jumps in a row), and endless islands made from their number that grow from the horizon and are reached at every 100th stage, with new colours.
+- Easy stages (25 December): after a boss, if the next one can be smashed at once, the team sails straight to it (`E.next`); after three in a row ("Tailwind!") it jumps to whole islands already reached, further each time. Skipped stages still pay coins. Never start at a later stage.
+- Endless islands (`src/world.js`): look, sea colours and name come from the island number, so everybody gets the same ones; changing lists or salts there renames islands players have already seen. The island grows from the horizon and is reached when the giant on every 100th stage is beaten (landing scene; the name stays a secret until then). Numbers run out near stage 3100, about island 31.
+- Every boss has a silly name that hints at its type (`bossName`), also from its number. It has no effect on the game. Critter names always stand beside their level.
 - Start with one critter on one button, add the rest along the way.
 - Enemies in one line, smaller towards the back, so the next one is clear.
 - Easy stages must fly by after starting over. An overpowered team is fine: the wall just moves.
