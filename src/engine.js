@@ -12,7 +12,7 @@ const CFG={
  // bossen sidder i en båd, ubåd eller flyver, som tager alle slag, til den er brudt. Derefter ligger bossen på vandet resten af kampen.
  // lige efter styrtet er den svimmel (stun sekunder) og tager lidt ekstra skade, så det betaler sig at have power moves klar.
  // cap: så stor en del af bossens liv kan ét power move / ét almindeligt slag højst tage. over: er holdet så stærkt, smadres det hele med det samme
- capPower:.1,capHit:.012,over:8,wind:3,stun:5,stunMult:2,crackTap:2,crackTapWrong:.8,crackShot:.4,crackPower:0,
+ capPower:.1,capHit:.012,over:8,wind:3,stun:5,stunMult:2,crackTap:2,crackTapWrong:.8,crackShot:.4,crackKey:50,crackPower:0,
  grow:1.13,mile:2,hp0:20,hpG:1.25,mobs:8,row:3,boss:24,bossTime:60,coin:.25,pearl:1.5,iceMult:2,mega:70,megaTime:120,megaPearls:3,crateFirst:35,crateMin:70,crateMax:110,crateStay:14,cratePearl:.1,crateSec:25};
 function newGame(){return{coins:0,pearls:0,pend:0,best:0,top:1,stage:1,lv:[1,0,0,0,0],ch:[0,0,0,0,0],left:CFG.mobs,mobs:[],farm:false,frozen:0,clock:0,cd:[.2,.4,.6,.8,1],shots:[],crate:null,crateT:CFG.crateFirst,crates:0,t:0,spawnT:0,uid:1,want:-1,wantT:0,ev:[]}}
 const E={
@@ -25,7 +25,7 @@ const E={
  // hvad kommer på banen: 0 almindelige, 1 fugle, 2 fisk
  type(s){const k=s%10,n=s/10;if(!k)return s<20?0:s<50?(n%2?0:2):[0,2,1][n%3];return s>=CFG.birds&&(k===2||k===5||k===9)?1:s>=CFG.fish&&(k===3||k===6||k===8)?2:0},
  vs(i,m){return!m.boss?CFG.figs[i].vs[m.type]:m.over?1:m.open?1:0},
- crack(g,m,n){if(!m.boss||m.open||m.dead||m.over)return;m.arm-=n;if(m.arm<=0){m.arm=0;m.open=true;m.dizzy=CFG.stun;g.ev.push({k:'crack',m})}},
+ crack(g,m,n){if(!m.boss||m.open||m.dead||m.over)return;m.arm-=n;if(m.arm<=0){m.arm=0;m.open=true;m.dizzy=CFG.stun;g.ev.push({k:'crack',m})}else if(n>=CFG.crackKey)g.ev.push({k:'dent',m})},
  bossHp:s=>E.hp(s)*(s%100===0?CFG.mega:CFG.boss),
  // er holdet så stærkt, at bossen på bane s falder for et enkelt slag?
  smash:(g,s)=>E.team(g)*CFG.over>=E.bossHp(s),
@@ -51,7 +51,7 @@ const E={
   if(f.id==='crab'){const c=E.income(g)*f.sec;E.gain(g,c);g.ev.push({k:'gold',i,c})}
   if(f.id==='jelly')for(const m of live)E.hit(g,m,E.team(g)*f.sec,{big:1,i});
   // nøglen bryder panseret, men gør ikke selv skaden: den skal de andre udnytte
-  if(f.id==='bomb'||f.id==='jelly')for(const m of live)E.crack(g,m,m.type===(f.id==='bomb'?2:1)?1000:CFG.crackPower);
+  if(f.id==='bomb'||f.id==='jelly')for(const m of live)E.crack(g,m,m.type===(f.id==='bomb'?2:1)?CFG.crackKey:CFG.crackPower);
   return true},
  enter(g,s){g.stage=s;g.top=Math.max(g.top,s);g.mobs=[];g.shots=[];g.left=s%10===0?1:CFG.mobs;g.spawnT=.3;g.clock=E.isMega(g)?CFG.megaTime:CFG.bossTime;g.frozen=0;g.ev.push({k:'stage'})},
  challenge(g){if(!g.farm)return;g.farm=false;E.enter(g,g.stage+1)},

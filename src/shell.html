@@ -28,7 +28,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hpb div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}#hpb div span:last-child{flex:none;margin-left:6px;font-size:14px}
 #hpb div{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 11px;color:#fff;font-weight:900;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill}
 #clock{height:34px;min-width:84px;border-radius:13px}#clock.cold{background:#c9f6ff}#clock.low{background:#ff9d8f}
-#fight{max-width:366px;overflow:hidden;text-overflow:ellipsis;position:absolute;left:50%;transform:translateX(-50%);height:50px;padding:0 20px;border:3px solid var(--ink);border-radius:17px;background:#ff7a5c;font-size:17px;font-weight:900;box-shadow:0 4px 0 var(--ink);white-space:nowrap}
+#fight,#sail{max-width:366px;overflow:hidden;text-overflow:ellipsis;position:absolute;left:50%;transform:translateX(-50%);height:50px;padding:0 20px;border:3px solid var(--ink);border-radius:17px;background:#ff7a5c;font-size:17px;font-weight:900;box-shadow:0 4px 0 var(--ink);white-space:nowrap}
+#sail{background:#ffd23e;font-size:20px;height:56px;padding:0 34px;z-index:5}#sail:active{transform:translate(-50%,3px);box-shadow:0 1px 0 var(--ink)}#sail[hidden]{display:none}
 .pad{position:absolute;width:112px;height:126px;border:0;background:none;border-radius:40px}
 #crate{position:absolute;width:64px;height:64px;border:0;background:none;border-radius:20px}
 .buy{position:absolute;width:100px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:16px;border:2.5px solid var(--ink);border-radius:15px;background:#d9cbb5;color:#54436a;overflow:hidden}
@@ -51,7 +52,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="ui">
 <div class="row" id="top"><div class="pill"><span class="coin"></span><span id="coins">0</span></div><button class="pill" id="pearls" aria-label="Pearls"><span class="pearl"></span><span id="pn">0</span></button><div class="pill" id="stage"><i></i><span></span></div><button id="menu" aria-label="Menu"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="2" fill="#2a2145"/><rect x="10" y="1" width="5" height="16" rx="2" fill="#2a2145"/></svg></button></div>
 <div class="row" id="bossrow"><div id="hpb"><i id="hpf"></i><i id="arm"></i><div><span>Boss</span><span id="hpt"></span></div></div><div class="pill" id="clock"><svg id="flake" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#1f6fc0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 1.5v15M2.5 5.2l13 7.6M15.5 5.2l-13 7.6"/></svg><span id="sec"></span></div></div>
-<button id="fight">Fight the boss again</button>
+<button id="sail" hidden>Sail on!</button><button id="fight">Fight the boss again</button>
 <div id="pads"></div>
 <button id="crate" aria-label="Open the crate" hidden></button>
 <div id="hint" role="status"></div>

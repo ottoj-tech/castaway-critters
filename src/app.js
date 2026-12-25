@@ -33,7 +33,7 @@ function size(){
  cv.width=w*dpr;cv.height=m.full*dpr;cv.style.width=w+'px';cv.style.height=m.full+'px';cv.k=dpr*sc;
  const ox=(W-390)/2;$('ui').style.cssText=`width:390px;height:${H}px;transform:scale(${sc}) translateX(${ox}px)`;cv.ox=ox;
  front=H-132-Math.max(0,sb-8);back=front-178;by=back-150-Math.max(0,H-720)*.3;PY.splice(0,5,front+22,front,front,back,back);
- $('top').style.top=st+8+'px';$('bossrow').style.top=st+58+'px';$('fight').style.top=st+58+'px';
+ $('top').style.top=st+8+'px';$('bossrow').style.top=st+58+'px';$('fight').style.top=st+58+'px';$('sail').style.top=by+122+'px';
  for(const s of ALL){const y=PY[s],b=s>2;pads[s].style.cssText=`left:${X[s]-(b?48:56)}px;top:${y-(b?76:92)}px;width:${b?96:112}px;height:${b?100:120}px`;buys[s].style.cssText=`left:${X[s]-(b?46:50)}px;top:${y+(b?26:s?35:37)}px;width:${b?92:100}px;height:${b?56:60}px`}
  bg=null}
 addEventListener('resize',size);window.visualViewport?.addEventListener('resize',size);size();
@@ -56,7 +56,7 @@ function drawLanding(dt){const L=landing;L.t+=dt;if(L.t>=L.T){landing=null;retur
  c.save();c.globalAlpha=Math.min(k*1.6,1)*(1-out)*.6;c.fillStyle='#fff6d0';c.fillRect(-cv.ox,0,W,FH);c.restore();
  const s=1.1+e*1.75;c.save();c.globalAlpha=1-out;c.translate(252-57*e,by-100+140*e);c.scale(s,s);drawIsle(c,L.n,T);
  if(L.t>.7){const h=Math.min(1,(L.t-.7)*3),y=5-26*h,f=Math.sin(T*5);line(c,3.6,INK,-26,5,-26,y);line(c,1.5,'#dca066',-26,5,-26,y);P(c,q=>{q.moveTo(-26,y);q.quadraticCurveTo(-35,y-2,-43,y+1+f);q.lineTo(-42,y+10+f);q.quadraticCurveTo(-34,y+7,-26,y+10);q.closePath()},'#ff7ab8',1.7);star(c,-34.5,y+4.5,3,'#ffe04d')}c.restore();
- if(Math.random()<.5)pop({k:'conf',x:Math.random()*390,y:by-190,vy:90+Math.random()*70,vx:(Math.random()-.5)*50,r:5,col:['#ff5a4e','#ffd23e','#34d6cd','#c46bf2','#fff'][Math.random()*5|0],L:2.2});
+ if(L.t<6&&Math.random()<.5)pop({k:'conf',x:Math.random()*390,y:by-190,vy:90+Math.random()*70,vx:(Math.random()-.5)*50,r:5,col:['#ff5a4e','#ffd23e','#34d6cd','#c46bf2','#fff'][Math.random()*5|0],L:2.2});
  c.globalAlpha=1-out;const z=L.t<.18?.6+L.t*2.6:1.06,nm=isleOf(L.n).name;txt(c,'Land ahoy!',195,by-128,21*z,'#fff');c.font='900 30px "Nunito",sans-serif';const f=Math.min(1,330/c.measureText(nm).width);txt(c,nm,195,by-92,30*z*f,'#ffe04d');c.globalAlpha=1}
 function mobAt(m){if(m.boss){const k=Math.min(1,m.age*1.6);return{x:195,y:by-14-(1-k)*50,s:(by-st<270?3.6:4.3)*(m.mega&&by-st>=270?1.12:1)}}
  const j=g.mobs.indexOf(m),q=mobPos[Math.max(0,j)%3];m.x??=q[0]+14;m.y??=by+q[1]-22;m.s??=q[2]*.5;return{x:q[0],y:by+q[1],s:q[2]}}
@@ -105,15 +105,17 @@ function events(){
   else if(e.k==='crate'){pop({k:'ring',x:crateX,y:crateY,r:80,col:'#fff',L:.5});for(let i=0;i<18;i++)pop({k:e.pearl?'pearl':'coin',x:crateX,y:crateY,vx:(Math.random()-.5)*260,vy:-90-Math.random()*200,g:400,r:e.pearl?6:7.5,L:1});pop({k:'txt',s:e.pearl?'A pearl!':'+'+fmt(e.c),x:Math.max(75,Math.min(315,crateX)),y:crateY-34,vy:-26,z:e.pearl?31:26,col:e.pearl?'#ffc4f5':'#ffd23e',L:1.7});if(e.pearl){flash=.7;say('The pearl makes your team 1.5 times stronger right away',4)}save()}
   else if(e.k==='new'){const p=pt(e.i);flash=.5;pop({k:'ring',x:p.x,y:p.y,r:120,col:'#fff',L:.7});for(let i=0;i<14;i++)pop({k:'puff',x:p.x,y:p.y-30,vx:(Math.random()-.5)*220,vy:-Math.random()*170,g:260,r:7,L:.7});say(NEWS[e.i],5);save()}
   else if(e.k==='lvl'){const p=pt(e.i);pop({k:'ring',x:p.x,y:p.y,r:e.dbl?95:55,col:'#fff',L:.4});if(e.dbl)pop({k:'txt',s:'Double damage!',x:Math.max(80,Math.min(310,p.x)),y:p.y-72,vy:-16,z:21,col:'#ffe04d',L:1.4})}
+  else if(e.k==='dent'){if(m.x!==undefined){if(!esc())shake=7;for(let i=0;i<12;i++)pop({k:'shard',col:i%3?VCOL[m.type]:'#dca066',x:m.x+(Math.random()-.5)*90,y:(m.cy??m.y)-4*m.s,vx:(Math.random()-.5)*260,vy:-70-Math.random()*170,g:480,r:5+Math.random()*5,L:.8});pop({k:'txt',s:'Crunch!',x:m.x,y:by+84,vy:-14,z:27,col:'#fff',L:1.1})}
+   if((seen.dent||0)<3){seen.dent=(seen.dent||0)+1;say('Half broken! Keep slamming!',2.6)}}
   else if(e.k==='crack'){if(m.x!==undefined){m.vin=0;flash=.35;if(!esc())shake=11;for(let i=0;i<14;i++)pop({k:'puff',x:m.x+(Math.random()-.5)*110,y:m.y+48,vx:(Math.random()-.5)*170,vy:-80-Math.random()*170,g:380,r:6+Math.random()*7,L:.75});for(let i=0;i<24;i++)pop({k:'shard',col:i%3?VCOL[m.type]:'#dca066',x:m.x+(Math.random()-.5)*90,y:(m.cy??m.y)-6*m.s,vx:(Math.random()-.5)*330,vy:-90-Math.random()*220,g:480,r:6+Math.random()*7,L:.9});pop({k:'txt',s:'Crash!',x:m.x,y:(m.cy??m.y)-24*m.s,vy:-14,z:32,col:'#ffe04d',L:1.3})}
    if((seen.crack||0)<4){seen.crack=(seen.crack||0)+1;say('The boss is in the water! Now use everything else!',3.2)}}
   else if(e.k==='bounce'){if(m.x!==undefined)pop({k:'txt',s:'Bounced off!',x:m.x,y:(m.cy??m.y)+9*m.s,vy:-14,z:28,col:'#bff3ff',L:1.1});if((seen.bounce||0)<3){seen.bounce=(seen.bounce||0)+1;say('Save the ice for when the boss is in the water.',3.5)}}
   else if(e.k==='stage'){if(E.isBoss(g)){introT=E.smash(g,g.stage)?0:2.2;const t=E.type(g.stage),i=t===2?2:t===1?4:0,k='key'+t+(g.lv[i]?'':'x');if((seen[k]||0)<3){seen[k]=(seen[k]||0)+1;if(!g.streak)say(!t?'Slam the boat to pieces with Octo!':g.lv[i]?(t===2?'A submarine! Use Boomer.':'A plane! Use Zappy.'):'Keep slamming! Someone must be better at this...',4.5)}}else{const ty=E.type(g.stage),i=ty===1?4:2,k='ty'+ty;if(ty&&!E.isBoss(g)&&!g.farm&&(seen[k]||0)<(g.lv[i]?2:1)){seen[k]=(seen[k]||0)+1;say(g.lv[i]?(ty===1?'Birds! Zappy is great against them.':'Fish! Boomer is great against them.'):ty===1?'Birds are hard to hit. Someone must be good at this...':'Fish are hard to hit. Someone must be good at this...',4.5)}}}
   else if(e.k==='lost')say(bossName(e.stage)+' got away! Get a bit stronger and try again.',3.5);
   else if(e.k==='won'){const nm=bossName(e.stage);if(!e.over||e.nw)say(nm+' is defeated!'+(e.nw?e.mega?' You got three pearls.':' You got a pearl.':''),e.mega?4:3);
-   if(e.mega&&(e.nw||!e.over)){landing={n:islandOf(e.stage),t:0,T:4.2};flash=.6}else if(e.mega)pop({k:'txt',s:isleOf(islandOf(e.stage)).name,x:195,y:by-120,vy:-10,z:20,col:'#fff',L:1.2});save()}
+   if(e.mega&&(e.nw||!e.over)){landing={n:islandOf(e.stage),t:0,T:1/0};flash=.6}else if(e.mega)pop({k:'txt',s:isleOf(islandOf(e.stage)).name,x:195,y:by-120,vy:-10,z:20,col:'#fff',L:1.2});save()}
   else if(e.k==='hop'){hopT=.4;parts=parts.filter(p=>!p.hop);pop({k:'txt',hop:1,s:(e.n>12?'Tailwind! +':'+')+(e.n+1)+' stages',x:195,y:Math.max(st+140,by-165),vy:-26,z:e.n>12?30:23,col:e.n>12?'#8ff0ff':'#fff',L:.9})}
-  else if(e.k==='reset'){flash=1;parts=[];isleN=0}}
+  else if(e.k==='reset'){flash=1;parts=[];isleN=0;landing=null}}
  g.ev=[]}
 function drawParts(dt){for(const p of parts.slice().sort((a,b)=>(a.k==='txt')-(b.k==='txt'))){p.t+=dt;const k=p.t/p.L;if(k>=1)continue;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
   if(p.k==='txt'){c.globalAlpha=k>.6?(1-k)/.4:1;txt(c,p.s,p.x,p.y,p.z*(k<.12?.7+k*3:1.06),p.col)}
@@ -150,11 +152,11 @@ function draw(dt){
 /* ---------- tekst og knapper ---------- */
 const say=(s,t=2.6)=>{toastS=s;toastT=t};
 const set=(e,t)=>{if(e.textContent!==t)e.textContent=t};
-function hint(){if(toastT>0)return toastS;if(!seen.tap)return'Tap the octopus as fast as you can!';if(!seen.crate&&g.crate)return'Tap the crate before it drifts away';if(!seen.buy&&g.coins>=E.cost(g,0))return'Tap the price to buy a level';if(!seen.reset&&g.farm&&g.pend)return'Stuck? Tap the pearl at the top';return''}
+function hint(){if(toastT>0)return toastS;if(landing)return'';if(!seen.tap)return'Tap the octopus as fast as you can!';if(!seen.crate&&g.crate)return'Tap the crate before it drifts away';if(!seen.buy&&g.coins>=E.cost(g,0))return'Tap the price to buy a level';if(!seen.reset&&g.farm&&g.pend)return'Stuck? Tap the pearl at the top';return''}
 function ui(){
  set($('coins'),fmt(g.coins));set($('pn'),g.pend?`${g.pearls} +${g.pend}`:''+g.pearls);$('pearls').classList.toggle('has',g.farm&&g.pend>0);
  const boss=E.isBoss(g),m=g.mobs[0];set($('stage').children[1],'Stage '+g.stage);$('stage').children[0].style.transform=`scaleX(${boss?1:1-(g.left+g.mobs.length)/CFG.mobs})`;
- $('bossrow').hidden=!boss;$('fight').hidden=!g.farm;if(g.farm)set($('fight'),'Fight '+bossName(g.stage+1));
+ $('sail').hidden=!(landing&&landing.t>1&&landing.T===1/0);$('bossrow').hidden=!boss;$('fight').hidden=!g.farm;if(g.farm)set($('fight'),'Fight '+bossName(g.stage+1));
  if(boss){const h=m?Math.max(0,m.hp/m.max):g.left?1:0;$('hpf').style.transform=`scaleX(${h})`;set($('hpt').previousElementSibling,nameNow()+(m&&m.dizzy>0?' · dizzy!':''));$('arm').style.transform=`scaleX(${m&&!m.open?m.arm/100:0})`;set($('hpt'),m?fmt(Math.max(0,m.hp)):'');const cold=g.frozen>0;$('clock').className='pill'+(cold?' cold':g.clock<10?' low':'');$('flake').style.display=cold?'':'none';set($('sec'),Math.ceil(g.clock)+' sec')}
  for(const i of ALL){const b=buys[i],vis=E.shown(g,i),own=g.lv[i]>0;b.hidden=!vis;pads[i].hidden=!own;if(!vis)continue;const k=E.cost(g,i),ok=g.coins>=k,f=CFG.figs[i].name;b.classList.toggle('can',ok);const lab=own?f+' Lv '+g.lv[i]:'New critter';set(b.children[0],lab);b.children[0].className=lab.length>12?'long':'';set(b.children[1].children[1],fmt(k));b.classList.toggle('new',!own);b.classList.toggle('dbl',own&&g.lv[i]%10===9);b.children[2].style.setProperty('--p',(own?g.lv[i]%10*7.3:Math.min(1,g.coins/k)*100)+'%');
   const l=own?`${f}, buy level ${g.lv[i]+1}${g.lv[i]%10===9?', doubles damage':''}`:'Buy new critter';if(b.ariaLabel!==l)b.ariaLabel=l;const r=`${f}, ${g.ch[i]>=1?'ready':'charging'}`;if(pads[i].ariaLabel!==r)pads[i].ariaLabel=r}
@@ -164,7 +166,8 @@ const buyAt=s=>{const ok=E.buy(g,s);if(ok&&!seen.buy)seen.buy=1;return ok};
 buys.forEach((b,s)=>{let h=0;const stop=()=>{clearTimeout(h);h=0};
  b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();stop();buyAt(s);let d=330;const again=()=>{if(paused||!g.lv[s])return stop();buyAt(s);d=Math.max(38,d*.8);h=setTimeout(again,d)};h=setTimeout(again,430)});
  for(const x of['pointerup','pointercancel','pointerleave'])b.addEventListener(x,stop);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();buyAt(s)}})});
-addEventListener('pointerdown',()=>{if(landing&&landing.t>1.2)landing.t=Math.max(landing.t,landing.T-.35)},true);
+// først når man trykker på knappen, sejler holdet videre
+$('sail').onclick=()=>{if(landing&&landing.T===1/0)landing.T=landing.t+.35};
 const tap=s=>{if(!g.lv[s]||paused||landing)return;if(!s)seen.tap=1;if(g.ch[s]<1){if(!s){g.want=0;g.wantT=.2}else lunge[s]=Math.max(lunge[s],.25);return}E.fire(g,s)};
 pads.forEach((b,s)=>{let h=0;const off=()=>{clearInterval(h);h=0};b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();tap(s);if(!s){off();h=setInterval(()=>tap(0),400)}});for(const x of['pointerup','pointercancel','pointerleave'])b.addEventListener(x,off);b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();tap(s)}})});
 $('crate').addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;seen.crate=1;E.open(g)});$('crate').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();seen.crate=1;E.open(g)}});
