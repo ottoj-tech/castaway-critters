@@ -17,9 +17,15 @@ load();
 $('pads').innerHTML=[3,4,1,2,0].sort().map(s=>`<button class="pad"></button><button class="buy"><small></small><b><span class="coin"></span><span></span></b><i></i><u>×2</u></button>`).join('');
 const pads=[...document.querySelectorAll('.pad')],buys=[...document.querySelectorAll('.buy')];
 const probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)';document.body.append(probe);
+// iPhone, opened from the Home Screen: the page lies under the clock, but iOS first reports a window that is
+// too short by exactly the height of the clock bar, and no safe area. Use the whole screen, and the gap as top margin.
+const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function screenSize(){const w=innerWidth,h=innerHeight,gap=app&&navigator.standalone===true&&h>w?Math.max(screen.width,screen.height)-h:0,ok=gap>15&&gap<75,cs=getComputedStyle(probe);
+ return{w,h:ok?h+gap:h,top:Math.max(parseFloat(cs.paddingTop)||0,ok?gap:0),bottom:Math.max(parseFloat(cs.paddingBottom)||0,ok?34:0)}}
+let sizeKey='';
 function size(){
- const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2.5),cs=getComputedStyle(probe);
- sc=Math.min(w/390,h/700);W=w/sc;H=h/sc;st=parseFloat(cs.paddingTop)/sc||0;sb=parseFloat(cs.paddingBottom)/sc||0;
+ const m=screenSize(),w=m.w,h=m.h;sizeKey=JSON.stringify(m);document.documentElement.style.height=document.body.style.height=h+'px';const dpr=Math.min(devicePixelRatio||1,2.5);
+ sc=Math.min(w/390,h/700);W=w/sc;H=h/sc;st=m.top/sc;sb=m.bottom/sc;
  cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';cv.k=dpr*sc;
  const ox=(W-390)/2;$('ui').style.cssText=`width:390px;height:${H}px;transform:scale(${sc}) translateX(${ox}px)`;cv.ox=ox;
  front=H-132-Math.max(0,sb-8);back=front-178;by=back-150-Math.max(0,H-720)*.3;PY.splice(0,5,front+22,front,front,back,back);
@@ -27,6 +33,7 @@ function size(){
  for(const s of ALL){const y=PY[s],b=s>2;pads[s].style.cssText=`left:${X[s]-(b?48:56)}px;top:${y-(b?76:92)}px;width:${b?96:112}px;height:${b?100:120}px`;buys[s].style.cssText=`left:${X[s]-(b?46:50)}px;top:${y+(b?26:s?35:37)}px;width:${b?92:100}px;height:${b?56:60}px`}
  bg=null}
 addEventListener('resize',size);size();
+setInterval(()=>{if(JSON.stringify(screenSize())!==sizeKey)size()},400);     // iOS does not always tell when the measures change
 
 /* ---------- tegning ---------- */
 const mix=(a,b,k)=>{const h=q=>[1,3,5].map(i=>parseInt(q.substr(i,2),16));a=h(a);b=h(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})`};

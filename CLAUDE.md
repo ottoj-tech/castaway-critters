@@ -10,7 +10,7 @@ The owner has never developed software. Explain plainly, avoid jargon, and reply
 
 ## Versions
 - New work goes to the private Dev page: https://claude.ai/artifact/LSeMSQ5dE8CpEEPPf2oNyb (slug `9d723f7d-9aa4-4da3-8d5c-2121c3bb6a46`, file `build/dev/index.html` as `index.html`).
-- Cloudflare Pages (project `castaway-critters`, https://castaway-critters.pages.dev) serves the folder `web` from the branch `testers`, without a build step: same set-up as Castaway Cannons. Every push to `testers` goes live, so only do that when the owner says so: build with `web`, save on `main`, then push `main` to `testers`.
+- Cloudflare Pages (project `castaway-critters`, https://critters.ottoj.me, DNS at Simply.com) serves the folder `web` from the branch `testers`, without a build step: same set-up as Castaway Cannons. Every push to `testers` goes live, so only do that when the owner says so: build with `web`, save on `main`, then push `main` to `testers`.
 
 ## Design wishes from the owner
 - Critter and button are one thing; each critter has its fixed button, and charge times differ a lot.
