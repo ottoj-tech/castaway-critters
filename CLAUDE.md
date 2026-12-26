@@ -7,7 +7,8 @@ The owner has never developed software. Explain plainly, avoid jargon, and reply
 - `python3 tools/build.py` makes `build/dev/index.html`; adding `web` also makes `web/index.html`. Never edit those by hand.
 - `node tools/check-balance.js aktiv|spam|halv|doven|idle` plays with a simulated player.
 - `node tools/check-choices.js` measures whether choosing the right power move beats pressing all of them (should be above 1 on every boss).
-- `node tools/check-endless.js [stage]` plays from the start to a far stage (default 3100) and prints hours per island: about 2.5-3 hours each, all the way.
+- `node tools/check-days.js [minutes per session] [days]` plays three short sessions a day with breaks between, from stage 140, and prints progress per day.
+- `node tools/check-endless.js [stage]` plays from the start to a far stage (default 3100) and prints hours per island.
 - Existing saves must survive changes (key `idle-knapper-2` in `app.js`).
 
 ## Versions
@@ -29,7 +30,8 @@ The owner has never developed software. Explain plainly, avoid jargon, and reply
 - Enemies in one line, smaller towards the back, so the next one is clear.
 - Easy stages must fly by after starting over. An overpowered team is fine: the wall just moves.
 - Drifting crates, sometimes with a pearl (a surprise). An extra strong monster on every 100th stage.
-- Start screen, sound (on/off), a pause menu with "How to play", and coins for time away (half pace, at most two hours) were added 25 December. "Test speed" only exists on the Dev page (`DEV`). The owner likes the pace of the Tailwind jumps: leave it.
+- Start screen, sound (on/off), a pause menu with "How to play", and coins for time away were added 25 December. "Test speed" only exists on the Dev page (`DEV`). The owner likes the pace of the Tailwind jumps: leave it.
+- Pace (26 December): the owner got stuck around stage 140, starting over helped too little and a night away was not felt. Goal: putting the game down until the next day must be a significant step forward. So critters dive for pearls while away (one per 2 hours, at most 6, working right away; coins at full pace for up to 12 hours), every second new boss gives 2 pearls and giants 5 (`bossPearls`). Coins alone hardly move the wall, pearls do (about 4 stages each). Older saves got the difference once (`settle`). Measure with `node tools/check-days.js` before touching any of this.
 - Holding a price down buys faster and faster, up to 100 levels at a time: far out a run needs thousands of levels.
 - Every critter is based on its own animal, still simple and abstract (25 December): Octo octopus, Frosty a sleepy walrus with icicle tusks and a woolly hat, Boomer a grumpy turtle in a hard hat with a bomb for a shell (no headband or mask: that looks like a known cartoon), Goldie crab, Zappy a cheeky electric eel. They blink now and then. The owner likes Octo, Goldie, the boat and the plane as they are. In the submarine the boss sits in the hatch, and only the lower half of the hull is under water.
 - Sound (25 December): the owner found it artificial that monsters popped with a sound while the shots were silent, but worries about too much sound at once. Five different shot sounds were tried the same day and got too crowded; now a shot is one faint tick, and if that is still too much the owner wants it removed. The sound for buying levels was too piercing at first: keep it low and soft. `sound.js` keeps small sounds in the back (see the note at the top there).

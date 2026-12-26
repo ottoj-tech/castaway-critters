@@ -13,7 +13,7 @@ const CFG={
  // lige efter styrtet er den svimmel (stun sekunder) og tager lidt ekstra skade, så det betaler sig at have power moves klar.
  // cap: så stor en del af bossens liv kan ét power move / ét almindeligt slag højst tage. over: er holdet så stærkt, smadres det hele med det samme
  capPower:.1,capHit:.012,over:8,wind:3,stun:5,stunMult:2,crackTap:2,crackTapWrong:.8,crackShot:.4,crackKey:50,crackPower:0,
- grow:1.13,mile:2,hp0:20,hpG:1.25,mobs:8,row:3,boss:24,bossTime:60,coin:.25,pearl:1.5,iceMult:2,mega:70,megaTime:120,megaPearls:3,crateFirst:35,crateMin:70,crateMax:110,crateStay:14,cratePearl:.1,crateSec:25,awayMin:300,awayMax:7200,awayPart:.5};
+ grow:1.13,mile:2,hp0:20,hpG:1.25,mobs:8,row:3,boss:24,bossTime:60,coin:.25,pearl:1.5,iceMult:2,mega:70,megaTime:120,megaPearls:5,crateFirst:35,crateMin:70,crateMax:110,crateStay:14,cratePearl:.1,crateSec:25,awayMin:300,awayMax:43200,awayPart:1,dive:7200};
 // Meget store tal: computeren kan højst tælle til 1 med 308 nuller. Når mønter og liv nærmer sig, måler hele spillet i en større enhed
 // (som at gå fra meter til kilometer). g.z = hvor mange gange vi har skiftet; det rigtige tal er tallet gange 10^(dec*z). Alle forhold er de samme.
 const BIG={dec:100,max:1e120,top:1e250};
@@ -45,8 +45,11 @@ const E={
  buyMany(g,i,n){let k=0,dbl=false;const ev=g.ev;while(k<n){g.ev=[];const ok=E.buy(g,i);if(ok&&g.ev[0].dbl)dbl=true;g.ev=ev;if(!ok)break;k++}if(k)ev.push({k:'lvl',i,dbl});return k},
  income(g){const d=E.team(g);return Math.min(d,E.hp(g,g.stage)*3)*CFG.coin},
  gain(g,c){g.coins+=c},
- // mønter for den tid, spillet har været lukket: halv fart og højst to timer
- away(g,sec){return sec<CFG.awayMin?0:E.income(g)*Math.min(sec,CFG.awayMax)*CFG.awayPart},
+ // mens spillet er lukket: mønter i fuld fart og en perle for hver dive sekunder, højst awayMax ad gangen. rest = tid på vej mod næste perle fra sidst.
+ // Perlerne er det vigtige: mønter alene flytter næsten ikke væggen, men hver perle flytter den omkring 4 baner
+ away(g,sec,rest=0){if(sec<CFG.awayMin)return{c:0,p:0,rest};const s=Math.min(sec,CFG.awayMax),d=s+rest,p=Math.min(Math.floor(CFG.awayMax/CFG.dive),Math.floor(d/CFG.dive));return{c:E.income(g)*s*CFG.awayPart,p,rest:d%CFG.dive}},
+ // perler for at slå en ny boss: 1, hver anden 2, og kæmpen ved en ø 5
+ bossPearls:s=>s%100===0?CFG.megaPearls:s%20===0?2:1,
  // kisten driver forbi; man kan ikke se på den, om der er mønter eller en perle i. En perle virker med det samme.
  open(g){if(!g.crate)return;g.crate=null;g.crates++;if(g.crates>1&&Math.random()<CFG.cratePearl){g.pearls++;g.ev.push({k:'crate',pearl:1})}else{const c=E.income(g)*CFG.crateSec;E.gain(g,c);g.ev.push({k:'crate',c})}},
  hit(g,m,d,o={}){if(m.dead)return;const f=g.frozen>0?CFG.iceMult:1,v=o.i===undefined?1:E.vs(o.i,m);d*=v;if(m.over)d=Math.max(d,m.hp);else if(m.boss)d=Math.min(d,m.max*(o.big?CFG.capPower:CFG.capHit));if(m.boss&&m.open&&m.dizzy>0)d*=CFG.stunMult;d*=f;m.hp-=d;m.hurt=.15;g.ev.push({k:'hit',m,d,fr:f>1,big:o.big,tap:o.tap,v,i:o.i});
@@ -78,7 +81,7 @@ const E={
   g.shots=g.shots.filter(q=>!q.done);g.mobs=g.mobs.filter(m=>!m.dead);
   if(g.frozen>0)g.frozen-=dt;else if(boss&&g.mobs.length){g.clock-=dt;if(g.clock<=0){g.farm=true;g.ev.push({k:'lost',stage:g.stage});g.streak=0;E.enter(g,g.stage-1);return}}
   if(!g.left&&!g.mobs.length){
-   if(boss){const nw=g.stage>g.best;if(nw){g.best=g.stage;g.pend+=E.isMega(g)?CFG.megaPearls:1}g.ev.push({k:'won',nw,mega:E.isMega(g),stage:g.stage,over:g.lastOver});E.next(g)}
+   if(boss){const nw=g.stage>g.best;if(nw){g.best=g.stage;g.pend+=E.bossPearls(g.stage)}g.ev.push({k:'won',nw,mega:E.isMega(g),stage:g.stage,over:g.lastOver});E.next(g)}
    else if(g.farm)E.enter(g,g.stage);else E.next(g)}
  }};
 if(typeof module!=='undefined')module.exports={CFG,BIG,E,newGame};
